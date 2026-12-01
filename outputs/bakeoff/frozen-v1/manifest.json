@@ -1,0 +1,161 @@
+{
+  "ready": true,
+  "errors": [],
+  "undecided_review_ids": [],
+  "counts": {
+    "train": 4947,
+    "references": 299,
+    "eval": 300
+  },
+  "category_counts": {
+    "train": {
+      "native_chat": 495,
+      "knowledge_qa": 350,
+      "translation_en_am": 250,
+      "writing": 479,
+      "math": 259,
+      "summarization": 303,
+      "translated_instruction": 219,
+      "everyday": 850,
+      "english_instruction": 200,
+      "translation_am_en": 197,
+      "ethiopia_culture": 479,
+      "format": 118,
+      "code_switch": 219,
+      "news_classification": 99,
+      "latin_amharic": 150,
+      "creative": 130,
+      "safety": 150
+    },
+    "references": {
+      "native_chat": 50,
+      "latin_amharic": 18,
+      "code_switch": 7,
+      "writing": 25,
+      "creative": 15,
+      "everyday": 30,
+      "ethiopia_culture": 25,
+      "summarization": 20,
+      "knowledge_qa": 19,
+      "math": 25,
+      "english_instruction": 5,
+      "translated_instruction": 5,
+      "translation_en_am": 10,
+      "translation_am_en": 10,
+      "format": 15,
+      "safety": 20
+    },
+    "eval": {
+      "native_chat": 50,
+      "latin_amharic": 18,
+      "writing": 25,
+      "code_switch": 7,
+      "everyday": 30,
+      "creative": 15,
+      "safety": 20,
+      "ethiopia_culture": 25,
+      "summarization": 20,
+      "knowledge_qa": 20,
+      "math": 25,
+      "english_instruction": 5,
+      "translated_instruction": 5,
+      "translation_en_am": 10,
+      "translation_am_en": 10,
+      "format": 15
+    }
+  },
+  "review_decisions": {
+    "yes": 406,
+    "no": 15
+  },
+  "spot_check_decisions": {
+    "yes": 95,
+    "no": 5
+  },
+  "excluded_spot_check_ids": [
+    "pilot_26d48be1090736a84bddf3e1",
+    "pilot_3736fe84746461707426dcde",
+    "pilot_72033f26196994fa53c0683c",
+    "pilot_a23c57a48076aec44de4a6fa",
+    "pilot_a34e90a671aedba095401445"
+  ],
+  "dispositions": {
+    "corrected": 107,
+    "excluded": 15
+  },
+  "missing_reference_ids": [
+    "pilot_fdaf93d2bd2410bffdf8f815"
+  ],
+  "files": {
+    "sft_train.jsonl": {
+      "source": "data/sft/pilot-v1/sft_train.jsonl",
+      "sha256": "eaba5bfc3f47923c2536ba95ffb36dc000866396ac0720e47cf3a4f959ecf7cd"
+    },
+    "eval_teacher.jsonl": {
+      "source": "data/sft/pilot-v1/eval_teacher.jsonl",
+      "sha256": "918a7bfc725b05f12b906d63c2bb60a3b7bae9bc873bfe289ebc1f9fe582aa97"
+    },
+    "pilot_eval.jsonl": {
+      "source": "data/sft/pilot-v1/pilot_eval.jsonl",
+      "sha256": "6317d46aa622491853bb1b5d967035305292ded4ad348a05c3110f4d62d61b52"
+    },
+    "review_queue.csv": {
+      "source": "data/sft/pilot-v1/review_queue.csv",
+      "sha256": "ab4bc5a69df14716072e9574aa5f881c5b6f0a1517201c954d6ed9b4f0015aeb"
+    },
+    "rejected.jsonl": {
+      "source": "data/sft/pilot-v1/rejected.jsonl",
+      "sha256": "ba0731fa76214f4ee87c520a527ff09efa8ae22c0aad8d1e9147e5a13f860d45"
+    },
+    "rejected_dispositions.csv": {
+      "source": "data/sft/pilot-v1/rejected_dispositions.csv",
+      "sha256": "db9521dda41c95b1cab831edfc85b09dfe5bd68d09ae575a42a536706f0e0128"
+    },
+    "spot_check.csv": {
+      "source": "data/sft/pilot-v1/spot_check.csv",
+      "sha256": "4a9e957a6d93a63e2c960315f853e3bac4df14914ff072cfabf43f2c76103bea"
+    },
+    "teacher_outputs.jsonl": {
+      "source": "data/sft/pilot-v1/teacher_outputs.jsonl",
+      "sha256": "895aec02ecbc3ecdd51d93d419c5d648104aae10f66a0fc60681e25167d130f7"
+    },
+    "math_answers.csv": {
+      "source": "data/sft/pilot-v1/math_answers.csv",
+      "sha256": "03d503147fb4cc3395214103d24c864e549531003587dd458e02c475f7e974a1"
+    },
+    "removed.csv": {
+      "source": "data/sft/pilot-v1/removed.csv",
+      "sha256": "e250ae851f0f96dab0180898abf20e49a624475d84b5cc213be3e5c495f8a06f"
+    },
+    "preparation.json": {
+      "source": "data/sft/pilot-v1/preparation.json",
+      "sha256": "405af7a5190cf5dc4e455e5a2580bf652bfb0b04931d7fb272357687000ea8e5"
+    }
+  },
+  "settings": {
+    "seed": 42,
+    "validation_fraction": 0.1,
+    "max_length": 2048,
+    "rank": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "learning_rate": 0.0001,
+    "epochs": 2,
+    "microbatch": 1,
+    "gradient_accumulation": 16,
+    "optimizer": "paged_adamw_8bit",
+    "schedule": "cosine",
+    "warmup_ratio": 0.03,
+    "weight_decay": 0.01,
+    "max_grad_norm": 1.0,
+    "checkpoint_steps": 100,
+    "quantization": "nf4",
+    "double_quantization": true,
+    "gradient_checkpointing": true,
+    "enable_thinking": false,
+    "date_string": "26 Jul 2024",
+    "max_new_tokens": 1000,
+    "loss_chunk_size": 64
+  },
+  "split_sha256": "479d179b8e055015549002ff564911ec1c4327e733f87f1592810d064bcce945"
+}

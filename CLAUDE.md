@@ -15,16 +15,17 @@ The method is response-level knowledge distillation:
 
 The project lead is Bereket Legesse, an ML engineer at iCog Labs. A team member prepares the prompts, and native Amharic speakers do the human review.
 
-## 2. Status (as of 2026-11-19)
+## 2. Status (as of 2026-11-25)
 
 | Stage | State |
 |---|---|
 | 0. Review of the original 50k prompt set (`prompts.csv`, "v1") | Done. It was mostly task templates with little real chat, so about 20k of it was kept as a source. |
 | 1. Pilot prompt set: 5,000 train + 300 eval | Done. Built by the team member, then fixed by Claude Code following `docs/SPEC_pilot_fix.md`. All validation checks pass. Reproducible with `bash data_prep/run_all.sh`. |
 | 2. Native-speaker review of 150 prompts (`data/prompts/review_sample.csv`) | Pending. |
-| 3. Teacher generation for 5,261 prompts | Next. Run on OpenRouter; see `docs/RUN_teacher.md`. Pipeline is tested against mock servers but has not been run against the real API yet. |
-| 4. Filter, review and merge the teacher answers | Not started. Scripts are ready. |
-| 5. Student bake-off on a 5k subset | Not started (section 8). |
+| 3. Teacher generation for 5,261 prompts | Done on 2026-11-19. All prompt IDs have outputs from `google/gemma-4-26b-a4b-it` on DeepInfra; 1,220,124 output tokens, $0.629123, 1.17 h. See `experiments/LOG.md`. |
+| 4. Filter, review and merge the teacher answers | Native-speaker review completed by Yared on 2026-11-24: 95 spot checks accepted, 5 rejected. New `data/sft/pilot-v1` excludes those five, retains all other conversation bytes and documents 421 queue decisions and 122 dispositions. Accepted: 4,947 train + 299 eval; 15 total exclusions. Audit passes; local snapshot `outputs/bakeoff/frozen-v1` is frozen with hashes and seed-42 split. Original data/review evidence is preserved; see `data/sft/pilot-v1/README.md`. |
+| 5. Student bake-off on reviewed pilot answers | First Llama Kaggle run complete: reviewed preflight, GPU smoke/resume/loading, promoted lock, two-epoch training (558 steps) and 300 original + 300 adapted eval outputs. Local artifacts: `outputs/llama_first_run_all_2`. Reference perplexity 36.81 → 15.28; language proxy 78.7% → 93.3%; repetition flags 32.7% → 59.3%. Blind native-speaker review and Q4_K_M deployment remain pending; no quality winner selected. See experiments/LOG.md. |
+| Student selection research | Public cards/metadata checked for 26 checkpoints; 16 tokenizers measured on the current 4,952 training conversations. Amharic Llama 1B averages 1.81 tokens per word versus Gemma 4 E2B 3.21 and tested Qwen 2.5/3 6.45, Qwen 3.5 7.09. Run Llama first to assess distillation; defer the larger comparator, probably Gemma E2B, until those results are reviewed; answer-quality and deployment results remain pending. See docs/RESEARCH_student_selection.md. |
 | 6. Scale-up to 30k–100k prompts | Not started (section 9). |
 
 ### Open items
@@ -69,21 +70,24 @@ The project lead is Bereket Legesse, an ML engineer at iCog Labs. A team member 
 │   ├── gen_teacher.py        # teacher generation (Ollama, llama.cpp/vLLM, OpenRouter); resumable
 │   ├── filter_teacher.py     # automatic checks → sft / review / rejected
 │   └── merge_review.py       # merges human-approved rows back in
-├── students/                 # student fine-tuning code and configs (to be added)
-├── eval/                     # evaluation scripts and the judge prompt (to be added)
+├── students/                 # student fine-tuning code, configs and private Kaggle workflow
+├── eval/                     # evaluation scripts and blind human-review tooling
 ├── experiments/
 │   └── LOG.md                # one entry per run: what, config, result, decision
 └── data/                     # see data/README.md for what is committed
     ├── raw/                  # pilot inputs from the team member (read-only)
     ├── work/                 # intermediate files written by data_prep/
-    ├── prompts/              # pilot_train.jsonl, pilot_eval.jsonl, math_answers.csv, teacher_answer_review_ids.txt,
-    │                         # removed.csv, changed.csv, review_sample.csv, REPORT.md
-    ├── teacher/              # teacher_outputs.jsonl, smoke runs, error logs
-    ├── sft/                  # filtered training data, review queue, filter report
-    └── review/               # filled native-speaker review sheets
+    └── sft/                  # completed training/eval data and required audit inputs
 ```
 
-Run every command from the repo root.
+The original completed pilot is retained in `data/sft/`: 4,952 training
+conversations, 299 teacher evaluation references and all 300 evaluation prompts.
+The native-reviewed version is `data/sft/pilot-v1`: 4,947 training conversations
+after five documented exclusions, with the original review sheet preserved.
+Its audited snapshot is checked in at `outputs/bakeoff/frozen-v1`. Intermediate
+`data/prompts/`, `data/teacher/` and `data/review/` folders have been removed.
+
+Run every command from the repo root. Rebuild `data/prompts/` before a new teacher run.
 
 ## 5. Data formats
 
@@ -105,7 +109,7 @@ Pilot composition:
 - Train is 4,961 rows: 82.6% am, 9.1% en, 5.3% mixed, 3.0% latin_am. About 51% of the prompts are newly written.
 - Eval is 300 rows.
 
-Teacher output row (`data/teacher/teacher_outputs.jsonl`): the prompt row's fields plus `response`, `finish_reason`, `output_tokens`, `prompt_tokens`, `max_tokens`, `seconds`, `teacher_model`, `gen_params`, and on OpenRouter also `cost_usd` and `provider`. The file is append-only. If an ID appears twice, the last line wins.
+Teacher output row (`data/sft/teacher_outputs.jsonl`): the prompt row's fields plus `response`, `finish_reason`, `output_tokens`, `prompt_tokens`, `max_tokens`, `seconds`, `teacher_model`, `gen_params`, and on OpenRouter also `cost_usd` and `provider`. The file is append-only. If an ID appears twice, the last line wins.
 
 SFT row (`data/sft/sft_train.jsonl`):
 
@@ -155,7 +159,7 @@ The system prompt was tightened to address these. Check again after the real run
 | OpenRouter | Model `google/gemma-4-26b-a4b-it`. Key in `.env` as `OPENROUTER_API_KEY`. Don't use the `:free` variant. |
 | Local laptop | ASUS ZenBook 14: Ryzen AI 7 (Radeon 860M iGPU, XDNA 2 NPU), 32 GB RAM, Arch Linux. Details below. |
 | NPU | Not usable for the 26B teacher. It's relevant later for running a small distilled student (E2B-class) on-device. |
-| Training compute | Not decided yet. A single rented 24–80 GB GPU is enough for LoRA or full SFT of 1–4B students on about 2–20M tokens. |
+| Training compute | Private Kaggle notebook, one NVIDIA GPU with nominal >=16 GB VRAM. Llama first; Gemma deferred until result review. Each selected model must pass unchanged-protocol smoke/resume tests. |
 
 Local laptop details:
 
@@ -164,36 +168,55 @@ Local laptop details:
 - Teacher speed is about 16 tok/s total with 2 parallel requests.
 - Ollama must be stopped before running llama.cpp, because two copies of the model don't fit in memory.
 
-## 8. Next: student bake-off (stage 5)
+## 8. Student bakeoff (stage 5)
 
-Goal: choose the student base model by how well each one learns from the same distilled data.
+The first comparison is `rasyosef/Llama-3.2-1B-Amharic-Instruct` before and
+after response-level QLoRA distillation. Review its results before selecting a
+larger second student, probably `google/gemma-4-E2B-it`; Gemma support and
+candidate pins remain available. The active branch is `students/llama-first`,
+created from `students/distillation`.
+See [the protocol](docs/PLAN_student_bakeoff.md) and [run guide](docs/RUN_student_bakeoff.md).
 
-Candidates:
+- Review/merge every queued answer, document rejection dispositions, and have a
+  native speaker spot-check approximately 100 accepted training answers before freezing.
+- Every included model shares frozen training IDs and a seed-42, category-stratified 10%
+  validation split. Rank 16, alpha 32, dropout 0.05, two epochs, lr 1e-4, NF4,
+  sequence length 2,048, microbatch 1 and accumulation 16 are fixed.
+- Use native templates with assistant-only supervision including the ending token;
+  disable Gemma thinking and freeze original/embedding/vision/audio parameters.
+- Use private Kaggle compute after preflight and GPU smoke/resume/loading
+  checks for each included model; candidate package/checkpoint pins are not a working-environment claim.
+- Generate all 300 eval IDs for original/adapted Llama first, then any added
+  model, with greedy
+  decoding and 1,000 output tokens. Approved references only; report coverage.
+- No paid judge calls. Blind native-speaker scores/preferences cover 50 stratified
+  prompts plus separate review of all 20 safety prompts. Report categories and
+  uncertainty, the single seed and small human sample; compare perplexity only
+  within each tokenizer pair. Current approved-reference coverage is 299/300.
+- Export each included full-run adapter to Q4_K_M and compare local RAM, speed and answer
+  quality on identical deployment prompts. Keep weights, checkpoints and sheets private.
 
-| Model | Notes |
-|---|---|
-| `google/gemma-4-E2B-it` | Baseline. 2.3B effective, 5.1B with per-layer embeddings. Same tokenizer as the teacher. |
-| `Sunbird/Sunflower-Gemma4-E2B` | E2B adapted for 69 African languages (continued pretraining, SFT, GRPO). Preview weights. Its Amharic generation looked weaker than its Amharic understanding. |
-| `McGill-NLP/AfriqueGemma-4B` | Gemma 3 4B with 25B tokens of continued pretraining on African languages. Base model only, so it needs instruction tuning; that's what this SFT does. |
-| `rasyosef/Llama-3.2-1B-Amharic` (+ Instruct) | The 1B option. 300M Amharic tokens and an extended tokenizer. Different tokenizer from the teacher. |
+Adding Gemma later requires tokenizer preflight, matching GPU smoke/resume/loading
+evidence, a newly promoted lock, full training, original/adapted generation and
+reference losses, new combined blind sheets/report, and Q4_K_M deployment review.
+Repeat Llama smoke if needed to match packages, precision and frozen hashes.
+`verified_models` limits lock authorization to the models actually checked;
+Llama evidence cannot authorize Gemma. Preserve stage-one artifacts and never
+overwrite locks or blind mappings. Adding a model leaves `SETTINGS` and the frozen
+data/split unchanged.
 
-Protocol:
-
-- Use the same SFT data for all candidates (start with the same 5k subset), with identical hyperparameters per size class.
-- Train with loss on assistant tokens only, using each model's own chat template. Suggested start: LoRA r=16–32 or full SFT for ≤2B models, 2–3 epochs, lr 1e-4 (LoRA) or 1e-5 (full), sequence length 2,048.
-- Record each run in `experiments/LOG.md`.
-
-Evaluation (`eval/`, on `pilot_eval.jsonl`, 300 prompts, never trained on):
-
-- Held-out perplexity on the teacher's eval answers.
-- Tokens per word on Amharic text (a cost and speed signal).
-- An LLM judge comparing each student answer with the teacher's reference (`data/sft/eval_teacher.jsonl`). Score correctness, Amharic fluency, instruction following and safety on a 1–5 scale. Keep the judge prompt in `eval/`.
-- Math accuracy against `math_answers.csv` for the 25 eval math rows.
-- A native-speaker blind rating of about 50 answers per model.
-- Language consistency: the share of answers in the expected script and language.
-- Report everything per category, not just overall.
-
-Decision rule: pick the best quality for the size class you plan to deploy. Prefer the Gemma-tokenizer students if they're close, because they allow logit-level distillation later.
+Scripts and the Kaggle notebook are implemented. Earlier unreviewed-tokenizer
+checks on the 4,952 corrected training conversations passed with no overlength or masking failures
+(maximum 1,065 Llama tokens, 1,965 Gemma tokens; length limit 2,048). Queue decisions,
+hard-rejection dispositions and merges are complete. Yared completed the
+100-answer native-speaker sheet in `data/sft/spot_check.csv`: 95 accepted, 5 rejected.
+The five rejected answers are excluded in `data/sft/pilot-v1`; its audit and local
+freeze passed. The user completed FP16 Tesla T4 preflight, smoke/resume/loading,
+training and original/adapted evaluation on 2026-11-24–25. Evidence is at
+`outputs/llama_first_run_all_2`; [experiments/LOG.md](experiments/LOG.md) records
+results and integrity checks. The comparison reproduces against the local frozen
+dataset. All four blind-review CSVs are unfilled, and Q4_K_M deployment remains
+pending. Complete those reviews before adding Gemma or scaling.
 
 ## 9. Later stages
 
@@ -257,6 +280,8 @@ Add a line whenever a decision is made or changed.
 
 | Date | Decision |
 |---|---|
+| 2026-11-25 | Remove obsolete Kaggle repair instructions and bundle/test dependencies on the local spot-check preparation helper before committing the reviewed dataset, Kaggle fixes and run status. Leave data_prep/resolve_spot_checks.py uncommitted at the user's request; retain its historical command and preparation evidence. |
+| 2026-11-25 | Record the user's completed Kaggle Llama training/evaluation from outputs/llama_first_run_all_2. Preserve downloaded artifacts and the original manifest; all retained hashes and the recomputed comparison match, with only 16 bytecode caches missing. Lower reference loss and better language-script compliance are accompanied by more repetition flags; keep quality selection pending until the existing blind native-speaker sheets and deployment checks are complete. |
 | 2026-11-10 | Response-level distillation from Gemma 4 26B into a 1–4B student. Prompt target is 50k–150k eventually, starting with a 5k pilot. |
 | 2026-11-10 | Rejected removing other languages by weight editing. Vocabulary trimming kept as an optional size experiment. |
 | 2026-11-10 | v1 prompt review: keep about 20k, write about 30k new chat-style prompts. General chat comes before assistant roles. |
@@ -266,3 +291,14 @@ Add a line whenever a decision is made or changed.
 | 2026-11-19 | OpenRouter teacher pipeline added (`teacher/`, `docs/RUN_teacher.md`, `.env.example`). |
 | 2026-11-19 | Teacher system prompt tightened again: no bracketed English glosses, ዓ.ም never on foreign-event years, translations output only the translation. Pin DeepInfra (bf16/fp8) for teacher runs. |
 | 2026-11-19 | Repo restructured to the layout in section 4: pilot-fix scripts in `data_prep/`, final prompt sets in `data/prompts/`, teacher scripts in `teacher/`. |
+| 2026-11-20 | Full teacher outputs are complete and automatically filtered. Keep the current filter thresholds; human review and rejected-answer triage are required before finalizing SFT data. |
+| 2026-11-20 | Implemented the reviewed-response Llama/Gemma QLoRA workflow with fixed rank 16, private Kaggle execution, assistant-only loss, shared frozen IDs, four-way greedy evaluation and native-speaker comparisons. No paid judge calls; training waits for review and GPU smoke/resume evidence. |
+| 2026-11-21 | At the user's request, corrected 102 review-queue answers, retained 197 and excluded 8 with reasons, then ran the existing merge command. Preserve raw teacher/frozen prompt files and prior accepted bytes. Assistant decisions are distinct from native-speaker approval; no training freeze yet. |
+| 2026-11-21 | Reviewed all 109 hard rejections at the user's request; corrected/recovered 107 and excluded 2 with reasons. Merged 103 train and 4 eval rows using the existing merger. Retain raw rejection records as provenance, document two matcher/language exceptions, and preserve earlier accepted answers. Both tokenizer diagnostics pass; native-speaker review remains pending. |
+| 2026-11-21 | At the user's request, removed redundant review snapshots, manifests, reports and one-off scripts. Keep the completed queue, change/exclusion/disposition ledgers, native-review sheet, one overview and compact tokenizer evidence. Existing filter/merge commands rebuild corrected accepted files in scratch. |
+| 2026-11-22 | Researched small Amharic students and measured actual tokenizer costs. Keep the existing Llama/Gemma bakeoff: Amharic Llama 1B has a substantial content-token advantage, while final quality is unproven. Identified Amharic Gemma adapters, vocabulary-trimmed Gemma candidates and Tiny Aya as optional leads, with their evaluation, artifact and licensing limits documented. No training-protocol change or model winner declared. |
+| 2026-11-24 | Separate answer-generation and distillation branches. Keep the completed dataset and required audit inputs in data/sft; remove intermediate prompt, response and review folders. |
+| 2026-11-24 | Run Llama 1B alone first to measure response-distillation benefit at the mentor’s request. Review results before selecting a larger second student, probably Gemma E2B. Keep both candidate pins; scope lock verification, evaluation and acceptance to included models without changing SETTINGS or frozen data. Gemma requires its own preflight, matching GPU smoke/resume/loading, full training, original/adapted outputs, combined blind review and deployment evidence in new artifact directories. No GPU/model results produced by this code change. |
+| 2026-11-24 | Yared completed all 100 native-speaker spot checks (95 yes, 5 no) and requested audit/freeze. Preserve the review decisions and original dataset; exclude the five rejected answers in a scripted new version. Audit requires documented exclusions with matching reviewed hashes and at least 100 completed spot checks. Freeze 4,947 training conversations, 299 references and 300 eval prompts at outputs/bakeoff/frozen-v1; keep SETTINGS unchanged and rerun reviewed tokenizer preflight before GPU smoke/training. |
+| 2026-11-24 | Kaggle reports Python 3.13.16 and offers T4 x2. Accept Python 3.11–3.13 after verifying exact pin metadata and wheel availability; expose only the first T4 before CUDA imports. Keep package pins, SETTINGS, frozen data and all install/preflight/GPU smoke gates. The notebook prints and records the actual interpreter version; metadata compatibility is not a GPU verification result. |
+| 2026-11-24 | Kaggle's nominal 16 GB T4 reports 14.56 GiB. Allow T4 allocations reporting >=14 GiB while retaining the >=15 GiB threshold for other GPUs and requiring exactly one visible GPU. Remove unused preinstalled torchvision/torchaudio/cuda-python conflicts, preserve the pinned dependencies and use a writable code copy for consistent subprocess repairs. Actual VRAM and smoke evidence remain required; no training result inferred. |

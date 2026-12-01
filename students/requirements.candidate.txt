@@ -1,0 +1,8 @@
+# Python 3.11–3.13. Candidate pins; GPU verification is model-specific.
+# Successful smoke/resume checks for the selected models create requirements.lock.txt.
+torch==2.10.0
+transformers==5.5.0
+peft==0.18.1
+bitsandbytes==0.49.2
+accelerate==1.12.0
+jinja2==3.1.6

@@ -18,6 +18,27 @@ outputs/
 wandb/
 runs/
 
+# Keep the exact dataset used by the first Llama run in the repository.
+!/outputs/
+/outputs/*
+!/outputs/bakeoff/
+/outputs/bakeoff/*
+!/outputs/bakeoff/frozen-v1/
+/outputs/bakeoff/frozen-v1/*
+!/outputs/bakeoff/frozen-v1/eval_teacher.jsonl
+!/outputs/bakeoff/frozen-v1/manifest.json
+!/outputs/bakeoff/frozen-v1/math_answers.csv
+!/outputs/bakeoff/frozen-v1/pilot_eval.jsonl
+!/outputs/bakeoff/frozen-v1/preparation.json
+!/outputs/bakeoff/frozen-v1/rejected.jsonl
+!/outputs/bakeoff/frozen-v1/rejected_dispositions.csv
+!/outputs/bakeoff/frozen-v1/removed.csv
+!/outputs/bakeoff/frozen-v1/review_queue.csv
+!/outputs/bakeoff/frozen-v1/sft_train.jsonl
+!/outputs/bakeoff/frozen-v1/split.json
+!/outputs/bakeoff/frozen-v1/spot_check.csv
+!/outputs/bakeoff/frozen-v1/teacher_outputs.jsonl
+
 # logs and scratch
 data/teacher/*.log
 data/teacher/smoke*.jsonl
@@ -26,3 +47,8 @@ data/teacher/smoke*.jsonl
 
 # local archives
 *.zip
+
+# Regenerated intermediate teacher-stage data; completed inputs live in data/sft/.
+data/prompts/
+data/teacher/
+data/review/
