@@ -84,7 +84,7 @@ The original completed pilot is retained in `data/sft/`: 4,952 training
 conversations, 299 teacher evaluation references and all 300 evaluation prompts.
 The native-reviewed version is `data/sft/pilot-v1`: 4,947 training conversations
 after five documented exclusions, with the original review sheet preserved.
-Its audited local snapshot is `outputs/bakeoff/frozen-v1`. Intermediate
+Its audited snapshot is checked in at `outputs/bakeoff/frozen-v1`. Intermediate
 `data/prompts/`, `data/teacher/` and `data/review/` folders have been removed.
 
 Run every command from the repo root. Rebuild `data/prompts/` before a new teacher run.

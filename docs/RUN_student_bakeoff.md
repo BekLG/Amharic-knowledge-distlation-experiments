@@ -9,10 +9,9 @@ notebooks, outputs and model uploads private while source licences are unresolve
 
 ## Review and freeze on the laptop
 
-Use `students/llama-first`, created from `students/distillation`, for this
-workflow. The completed answer-generation
-commit from `teacher/answer-generation` is already included in this branch.
-All preparation inputs are retained in `data/sft/`; see its [dataset notes](../data/sft/README.md).
+The completed answer-generation inputs are retained in `data/sft/`.
+The [reviewed pilot notes](../data/sft/pilot-v1/README.md) show how to rebuild
+the pilot and reproduce the frozen snapshot from a fresh checkout.
 
 ```bash
 python3 -m students.data audit --dataset data/sft/pilot-v1
@@ -39,18 +38,17 @@ be changed by a versioned preparation script. Use explicit `--spot-check` and
 `--dispositions` paths with `prepare-review` so previous evidence is preserved.
 
 ```bash
-python3 -m students.data freeze --dataset data/sft/pilot-v1 --out outputs/bakeoff/frozen-v1
 python3 -m students.bundle --dataset outputs/bakeoff/frozen-v1 \
   --out outputs/bakeoff/kaggle-bundle-v1
 ```
 
-The local `outputs/bakeoff/frozen-v1` snapshot already exists as of 2026-11-24;
-do not rerun its freeze command. For another version choose a fresh output path.
-It has 4,452 training IDs and 495 validation IDs, stratified by category with seed 42.
-Freeze copies source data, math checks, review/exclusion evidence and the shared split, and
-records hashes/counts. Loading always verifies hashes; changes require a new
-dataset version. Upload the allowlisted bundle manually as a **private** Kaggle
-dataset. It contains code and the frozen snapshot, without `.env` or Git history.
+The [checked-in snapshot](../outputs/bakeoff/frozen-v1) is the input used by
+the first Llama run. Its [manifest](../outputs/bakeoff/frozen-v1/manifest.json)
+records source hashes and counts, and its [split](../outputs/bakeoff/frozen-v1/split.json)
+contains 4,452 training IDs and 495 validation IDs, stratified by category with seed 42.
+Loading verifies the hashes. Use a fresh output path to freeze another version.
+Upload the bundle manually as a **private** Kaggle dataset. The bundle contains
+the notebook source code and frozen snapshot.
 
 ## Kaggle preflight, smoke and full runs
 

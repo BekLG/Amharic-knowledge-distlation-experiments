@@ -19,13 +19,13 @@ python3 -m students.data audit --dataset data/sft/pilot-v1
 python3 -m unittest discover -s tests -v
 ```
 
-An audit exit code of 2 means review is incomplete. No source SFT/review files are
-overwritten. Snapshots, checkpoints, adapters, generated answers and blind sheets
-belong under ignored `outputs/` and must remain private.
+An audit exit code of 2 means review is incomplete. Keep new snapshots,
+checkpoints, adapters, generated answers and blind sheets under ignored paths in
+`outputs/` and keep them private.
 
-The completed native-speaker review is frozen at `outputs/bakeoff/frozen-v1`:
-4,947 training conversations after five documented exclusions, plus 299 held-out
-references and 300 evaluation prompts. See the [version notes](../data/sft/pilot-v1/README.md).
+The [checked-in frozen snapshot](../outputs/bakeoff/frozen-v1) contains 4,947
+training conversations after five documented exclusions, plus 299 held-out
+references and 300 evaluation prompts. See the [rebuild instructions](../data/sft/pilot-v1/README.md).
 
 `SETTINGS` in [config.py](config.py) controls training arguments, data-split seeds,
 quantization, template options and generation limits. Completion checks and the

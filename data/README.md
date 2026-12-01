@@ -8,9 +8,10 @@
 
 The completed pilot is retained in `data/sft/`: 4,952 training conversations
 and 299 teacher evaluation references, plus all 300 evaluation prompts and the
-evidence required by the student audit. Intermediate `data/prompts/`,
-`data/teacher/` and `data/review/` folders have been removed. Native-speaker
-spot checks remain pending; preparing this dataset does not record their approval.
+evidence required by the student audit. Five training conversations were excluded
+after native-speaker review. The [reviewed pilot](sft/pilot-v1/README.md) contains
+4,947 conversations and links to the frozen snapshot used for the first Llama run.
+Intermediate `data/prompts/`, `data/teacher/` and `data/review/` folders have been removed.
 
 For a new teacher run, `bash data_prep/run_all.sh` recreates the prompt folder.
 Regenerated prompt, teacher-response and review folders are ignored by Git.

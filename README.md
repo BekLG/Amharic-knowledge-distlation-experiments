@@ -4,7 +4,7 @@ The goal is a small Amharic chatbot model (1B–4B), built by distilling answers
 
 - **Project guide** (goals, status, decisions, rules): [`CLAUDE.md`](CLAUDE.md)
 - **How to run the teacher generation:** [`docs/RUN_teacher.md`](docs/RUN_teacher.md)
-- **Reviewed pilot data:** [data/sft/pilot-v1/README.md](data/sft/pilot-v1/README.md); 4,947 training conversations and 299 held-out teacher references, frozen locally at `outputs/bakeoff/frozen-v1`. Required audit inputs and original data are retained.
+- **Reviewed pilot data:** 4,947 training conversations, 299 held-out teacher references and 300 evaluation prompts. The repository includes the [pilot and rebuild instructions](data/sft/pilot-v1/README.md) and the [frozen dataset](outputs/bakeoff/frozen-v1) with its [manifest](outputs/bakeoff/frozen-v1/manifest.json) and [split](outputs/bakeoff/frozen-v1/split.json).
 - **Experiment log:** [`experiments/LOG.md`](experiments/LOG.md)
 - **Student bakeoff:** [protocol](docs/PLAN_student_bakeoff.md), [run guide](docs/RUN_student_bakeoff.md), and [private Kaggle notebook](students/kaggle_bakeoff.ipynb). Full training requires completed teacher review and successful GPU smoke/resume tests.
 - **First Llama run:** Kaggle training and original/adapted evaluation completed; local artifacts are in `outputs/llama_first_run_all_2`. Reference perplexity improved from 36.81 to 15.28, while repetition flags increased from 32.7% to 59.3%. Blind native-speaker review and deployment checks remain pending; see [the experiment log](experiments/LOG.md).

@@ -1,10 +1,11 @@
 # Completed pilot SFT dataset
 
 The reviewed version is [pilot-v1](pilot-v1/README.md): 4,947 training
-conversations, 299 references and 300 evaluation prompts. Its audit passes and
-its local frozen snapshot is `outputs/bakeoff/frozen-v1`. The files listed below
-are the original dataset and review evidence, preserved before five native-review
-exclusions were applied in the new version.
+conversations, 299 references and 300 evaluation prompts. Its audited
+[frozen snapshot](../../outputs/bakeoff/frozen-v1) includes the manifest and
+split used for the first Llama run. The files listed below are the original
+dataset and review evidence, preserved before five native-review exclusions
+were applied in the new version.
 
 | File | Purpose |
 |---|---|
