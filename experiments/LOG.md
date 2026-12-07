@@ -16,6 +16,12 @@ One entry per run, newest first. Each entry should let someone rerun the experim
 
 ---
 
+### 2026-12-07 — Targeted teacher-answer cleanup
+
+- **Inputs:** the reviewed pilot-v1 snapshot, all 28 tagged history training answers and both tagged history references, the downloaded `sft_train_errors.csv` (SHA-256 `8762f530983a3287c09ab971ea17c50cc25ee50bd3c3b9c7548e84bb5534731c`), and a full training-answer scan for unexpected scripts.
+- **Decisions:** keep history, correct 20 targets, exclude 119 (101 script corruptions and 18 substantive issues), and record six follow-up cases. The [cleanup report and ledger](../data/sft/teacher-cleanup/README.md) contain the rationale and reproduction commands.
+- **Results:** frozen-v2 audit passed with 4,828 training conversations, 299 references and 300 evaluation prompts. The seed-42 stratified split has 4,345 training IDs and 483 validation IDs. Retained unedited rows, teacher outputs, prior native spot checks and evaluation files were verified byte for byte. Fresh tokenizer preflight, GPU smoke and model-quality evaluation are pending.
+
 ### 2026-11-25 — Clean up the completed Llama workflow for commit
 
 - **Scope:** retain the reviewed pilot, Kaggle compatibility fixes and completed-run evidence. Remove obsolete notebook repair instructions and duplicate result detail from the project guide. At the user's request, leave `data_prep/resolve_spot_checks.py` uncommitted; remove its bundle dependency and helper-specific test so a clean checkout works without it. Keep audit exclusion tests, the reviewed dataset/removal ledger and the helper's historical preparation command. Downloaded run artifacts are preserved and remain ignored by Git.
