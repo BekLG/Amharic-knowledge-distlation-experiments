@@ -16,6 +16,13 @@ One entry per run, newest first. Each entry should let someone rerun the experim
 
 ---
 
+### 2026-12-08 — Gemma 4 E2B on cleaned pilot v2
+
+- The Kaggle run used `google/gemma-4-E2B-it` at `4adf15748de9e1a0097b6274cee9c15836c41c37` with FP16 and NF4 double quantization on one Tesla T4. The saved identity records the package pins, template hash and fixed QLoRA settings. [Run identity](gemma_v2_run_identity.json)
+- The frozen manifest SHA-256 is `cef48c49725a2e1540866f844e295eafdd922dd61fdff01abd3c13e42ac75a52`. The split contains 4,345 training and 483 validation IDs. [Frozen v2 dataset](../outputs/bakeoff/frozen-v2) · [Training notebook](../students/kaggle_gemma_v2.ipynb)
+- Training resumed from checkpoint 100 with CUDA expandable segments and completed all 544 optimizer steps. The resumed process logged 9,167 seconds of training and a final validation loss of approximately 1.705. The saved adapter SHA-256 is `89841c4b8ef1fb0aa0c6240c8265ad227b0363be4ffa2668b513dbf240c93172`.
+- Both configurations covered 300 unique prompt IDs and scored the same 299 teacher references and 63,813 assistant tokens. Mean teacher-reference loss per token was 18.271 for base and 1.735 for adapted Gemma. The corresponding 1,000-token cap was reached on 70 and 4 prompts. The base reference loss was unusually high. Blind native-speaker review and deployment measurements are pending. [Run guide](../docs/RUN_gemma_v2.md)
+
 ### 2026-12-07 — Targeted teacher-answer cleanup
 
 - **Inputs:** the reviewed pilot-v1 snapshot, all 28 tagged history training answers and both tagged history references, the downloaded `sft_train_errors.csv` (SHA-256 `8762f530983a3287c09ab971ea17c50cc25ee50bd3c3b9c7548e84bb5534731c`), and a full training-answer scan for unexpected scripts.

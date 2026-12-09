@@ -93,6 +93,36 @@ class TorchContractTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "positive integer"):
                 assistant_ce(logits, torch.tensor([[-100, 7, 7]]))
 
+    def test_gemma_kbit_preparation_keeps_frozen_embeddings_in_loaded_dtype(self):
+        import torch
+        from torch import nn
+        from unittest.mock import Mock
+        from students.modeling import prepare_gemma_for_kbit_training
+
+        model = nn.Module()
+        model.model = nn.Module()
+        decoder = model.model.language_model = nn.Module()
+        decoder.embed_tokens = nn.Embedding(32, 8, dtype=torch.float16)
+        decoder.embed_tokens_per_layer = nn.Embedding(32, 16, dtype=torch.float16)
+        decoder.layer_norm = nn.LayerNorm(8, dtype=torch.float16)
+        model.lm_head = nn.Linear(8, 32, bias=False, dtype=torch.float16)
+        model.lm_head.weight = decoder.embed_tokens.weight
+        model.gradient_checkpointing_enable = Mock()
+        token_storage = decoder.embed_tokens.weight.data_ptr()
+        per_layer_storage = decoder.embed_tokens_per_layer.weight.data_ptr()
+
+        prepare_gemma_for_kbit_training(model)
+
+        self.assertIs(model.lm_head.weight, decoder.embed_tokens.weight)
+        self.assertEqual(decoder.embed_tokens.weight.data_ptr(), token_storage)
+        self.assertEqual(decoder.embed_tokens_per_layer.weight.data_ptr(), per_layer_storage)
+        self.assertEqual(decoder.embed_tokens.weight.dtype, torch.float16)
+        self.assertEqual(decoder.embed_tokens_per_layer.weight.dtype, torch.float16)
+        self.assertEqual(decoder.layer_norm.weight.dtype, torch.float32)
+        self.assertTrue(all(not p.requires_grad for p in model.parameters()))
+        model.gradient_checkpointing_enable.assert_called_once_with(
+            gradient_checkpointing_kwargs={"use_reentrant": False})
+
     @unittest.skipUnless(HAS_PEFT, "PEFT needed for architecture contracts")
     def test_real_llama_count_and_frozen_original_parameters(self):
         import torch

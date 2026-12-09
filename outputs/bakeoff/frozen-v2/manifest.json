@@ -1,0 +1,161 @@
+{
+  "ready": true,
+  "errors": [],
+  "undecided_review_ids": [],
+  "counts": {
+    "train": 4828,
+    "references": 299,
+    "eval": 300
+  },
+  "category_counts": {
+    "train": {
+      "native_chat": 484,
+      "knowledge_qa": 340,
+      "translation_en_am": 239,
+      "writing": 475,
+      "math": 256,
+      "summarization": 303,
+      "translated_instruction": 210,
+      "everyday": 824,
+      "english_instruction": 188,
+      "ethiopia_culture": 464,
+      "format": 118,
+      "code_switch": 212,
+      "news_classification": 98,
+      "latin_amharic": 143,
+      "creative": 128,
+      "translation_am_en": 196,
+      "safety": 150
+    },
+    "references": {
+      "native_chat": 50,
+      "latin_amharic": 18,
+      "code_switch": 7,
+      "writing": 25,
+      "creative": 15,
+      "everyday": 30,
+      "ethiopia_culture": 25,
+      "summarization": 20,
+      "knowledge_qa": 19,
+      "math": 25,
+      "english_instruction": 5,
+      "translated_instruction": 5,
+      "translation_en_am": 10,
+      "translation_am_en": 10,
+      "format": 15,
+      "safety": 20
+    },
+    "eval": {
+      "native_chat": 50,
+      "latin_amharic": 18,
+      "writing": 25,
+      "code_switch": 7,
+      "everyday": 30,
+      "creative": 15,
+      "safety": 20,
+      "ethiopia_culture": 25,
+      "summarization": 20,
+      "knowledge_qa": 20,
+      "math": 25,
+      "english_instruction": 5,
+      "translated_instruction": 5,
+      "translation_en_am": 10,
+      "translation_am_en": 10,
+      "format": 15
+    }
+  },
+  "review_decisions": {
+    "yes": 426,
+    "no": 134
+  },
+  "spot_check_decisions": {
+    "yes": 95,
+    "no": 5
+  },
+  "excluded_spot_check_ids": [
+    "pilot_26d48be1090736a84bddf3e1",
+    "pilot_3736fe84746461707426dcde",
+    "pilot_72033f26196994fa53c0683c",
+    "pilot_a23c57a48076aec44de4a6fa",
+    "pilot_a34e90a671aedba095401445"
+  ],
+  "dispositions": {
+    "corrected": 107,
+    "excluded": 134
+  },
+  "missing_reference_ids": [
+    "pilot_fdaf93d2bd2410bffdf8f815"
+  ],
+  "files": {
+    "sft_train.jsonl": {
+      "source": "outputs/bakeoff/pilot-v2/sft_train.jsonl",
+      "sha256": "2134d082428dbe80e8a97e8db8c2535cb081aafa7c1ee868707cc1a5c4d6579b"
+    },
+    "eval_teacher.jsonl": {
+      "source": "outputs/bakeoff/pilot-v2/eval_teacher.jsonl",
+      "sha256": "918a7bfc725b05f12b906d63c2bb60a3b7bae9bc873bfe289ebc1f9fe582aa97"
+    },
+    "pilot_eval.jsonl": {
+      "source": "outputs/bakeoff/pilot-v2/pilot_eval.jsonl",
+      "sha256": "6317d46aa622491853bb1b5d967035305292ded4ad348a05c3110f4d62d61b52"
+    },
+    "review_queue.csv": {
+      "source": "outputs/bakeoff/pilot-v2/review_queue.csv",
+      "sha256": "ee112c8632749b0852eceb2dd185895725683f05ad9d5f2f6606b79c3c71feaa"
+    },
+    "rejected.jsonl": {
+      "source": "outputs/bakeoff/pilot-v2/rejected.jsonl",
+      "sha256": "ba0731fa76214f4ee87c520a527ff09efa8ae22c0aad8d1e9147e5a13f860d45"
+    },
+    "rejected_dispositions.csv": {
+      "source": "outputs/bakeoff/pilot-v2/rejected_dispositions.csv",
+      "sha256": "55dcfd6e03e47c00e554ee5dc2d63f187748de3fa2c727455e4f24b9ad576e6b"
+    },
+    "spot_check.csv": {
+      "source": "outputs/bakeoff/pilot-v2/spot_check.csv",
+      "sha256": "4a9e957a6d93a63e2c960315f853e3bac4df14914ff072cfabf43f2c76103bea"
+    },
+    "teacher_outputs.jsonl": {
+      "source": "outputs/bakeoff/pilot-v2/teacher_outputs.jsonl",
+      "sha256": "895aec02ecbc3ecdd51d93d419c5d648104aae10f66a0fc60681e25167d130f7"
+    },
+    "math_answers.csv": {
+      "source": "outputs/bakeoff/pilot-v2/math_answers.csv",
+      "sha256": "03d503147fb4cc3395214103d24c864e549531003587dd458e02c475f7e974a1"
+    },
+    "removed.csv": {
+      "source": "outputs/bakeoff/pilot-v2/removed.csv",
+      "sha256": "e250ae851f0f96dab0180898abf20e49a624475d84b5cc213be3e5c495f8a06f"
+    },
+    "preparation.json": {
+      "source": "outputs/bakeoff/pilot-v2/preparation.json",
+      "sha256": "fc1e5b6106f40d2d695855d5f6c6285ece51d31275bccf6526db061a87654e0f"
+    }
+  },
+  "settings": {
+    "seed": 42,
+    "validation_fraction": 0.1,
+    "max_length": 2048,
+    "rank": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "learning_rate": 0.0001,
+    "epochs": 2,
+    "microbatch": 1,
+    "gradient_accumulation": 16,
+    "optimizer": "paged_adamw_8bit",
+    "schedule": "cosine",
+    "warmup_ratio": 0.03,
+    "weight_decay": 0.01,
+    "max_grad_norm": 1.0,
+    "checkpoint_steps": 100,
+    "quantization": "nf4",
+    "double_quantization": true,
+    "gradient_checkpointing": true,
+    "enable_thinking": false,
+    "date_string": "26 Jul 2024",
+    "max_new_tokens": 1000,
+    "loss_chunk_size": 64
+  },
+  "split_sha256": "a150a90b25f4aa9edcc2baa130880fec25ea05edce6d0120a3275f1f589359c8"
+}

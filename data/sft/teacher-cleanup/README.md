@@ -54,8 +54,8 @@ native spot-check sheet match pilot v1 byte for byte. The frozen-v2 manifest
 SHA-256 is
 `cef48c49725a2e1540866f844e295eafdd922dd61fdff01abd3c13e42ac75a52`.
 
-For Gemma training on v2, build a private bundle from `frozen-v2` and run fresh
-tokenizer preflight and GPU smoke/resume. The earlier Kaggle notebook that
+For Gemma training on v2, follow the [Gemma run guide](../../../docs/RUN_gemma_v2.md)
+and [notebook](../../../students/kaggle_gemma_v2.ipynb). The earlier Kaggle notebook that
 reuses the v1 Llama smoke report and its evaluation sidecars is tied to the
 v1 manifest and split. For a comparison of model choices with the training data
 held fixed, train both students on the same snapshot.

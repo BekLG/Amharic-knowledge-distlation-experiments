@@ -18,26 +18,26 @@ outputs/
 wandb/
 runs/
 
-# Keep the exact dataset used by the first Llama run in the repository.
+# Keep the frozen datasets used by the Llama and Gemma runs in the repository.
 !/outputs/
 /outputs/*
 !/outputs/bakeoff/
 /outputs/bakeoff/*
-!/outputs/bakeoff/frozen-v1/
-/outputs/bakeoff/frozen-v1/*
-!/outputs/bakeoff/frozen-v1/eval_teacher.jsonl
-!/outputs/bakeoff/frozen-v1/manifest.json
-!/outputs/bakeoff/frozen-v1/math_answers.csv
-!/outputs/bakeoff/frozen-v1/pilot_eval.jsonl
-!/outputs/bakeoff/frozen-v1/preparation.json
-!/outputs/bakeoff/frozen-v1/rejected.jsonl
-!/outputs/bakeoff/frozen-v1/rejected_dispositions.csv
-!/outputs/bakeoff/frozen-v1/removed.csv
-!/outputs/bakeoff/frozen-v1/review_queue.csv
-!/outputs/bakeoff/frozen-v1/sft_train.jsonl
-!/outputs/bakeoff/frozen-v1/split.json
-!/outputs/bakeoff/frozen-v1/spot_check.csv
-!/outputs/bakeoff/frozen-v1/teacher_outputs.jsonl
+!/outputs/bakeoff/frozen-v[12]/
+/outputs/bakeoff/frozen-v[12]/*
+!/outputs/bakeoff/frozen-v[12]/eval_teacher.jsonl
+!/outputs/bakeoff/frozen-v[12]/manifest.json
+!/outputs/bakeoff/frozen-v[12]/math_answers.csv
+!/outputs/bakeoff/frozen-v[12]/pilot_eval.jsonl
+!/outputs/bakeoff/frozen-v[12]/preparation.json
+!/outputs/bakeoff/frozen-v[12]/rejected.jsonl
+!/outputs/bakeoff/frozen-v[12]/rejected_dispositions.csv
+!/outputs/bakeoff/frozen-v[12]/removed.csv
+!/outputs/bakeoff/frozen-v[12]/review_queue.csv
+!/outputs/bakeoff/frozen-v[12]/sft_train.jsonl
+!/outputs/bakeoff/frozen-v[12]/split.json
+!/outputs/bakeoff/frozen-v[12]/spot_check.csv
+!/outputs/bakeoff/frozen-v[12]/teacher_outputs.jsonl
 
 # logs and scratch
 data/teacher/*.log
@@ -47,6 +47,7 @@ data/teacher/smoke*.jsonl
 
 # local archives
 *.zip
+!/outputs/bakeoff/kaggle-gemma-e2b-v2-input.zip
 
 # Regenerated intermediate teacher-stage data; completed inputs live in data/sft/.
 data/prompts/

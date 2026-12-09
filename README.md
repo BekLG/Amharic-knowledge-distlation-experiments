@@ -8,6 +8,7 @@ The goal is a small Amharic chatbot model (1B–4B), built by distilling answers
 - **Experiment log:** [`experiments/LOG.md`](experiments/LOG.md)
 - **Student bakeoff:** [protocol](docs/PLAN_student_bakeoff.md), [run guide](docs/RUN_student_bakeoff.md), and [private Kaggle notebook](students/kaggle_bakeoff.ipynb). Full training requires completed teacher review and successful GPU smoke/resume tests.
 - **First Llama run:** Kaggle training and original/adapted evaluation completed; local artifacts are in `outputs/llama_first_run_all_2`. Reference perplexity improved from 36.81 to 15.28, while repetition flags increased from 32.7% to 59.3%. Blind native-speaker review and deployment checks remain pending; see [the experiment log](experiments/LOG.md).
+- **Gemma 4 E2B on pilot v2** completed 544 optimizer steps on the 4,828-conversation snapshot. [Run guide](docs/RUN_gemma_v2.md) · [Kaggle notebook](students/kaggle_gemma_v2.ipynb) · [Frozen v2 dataset](outputs/bakeoff/frozen-v2)
 
 ## Quick start
 

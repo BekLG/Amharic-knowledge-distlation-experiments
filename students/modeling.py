@@ -71,12 +71,35 @@ def adapter_targets(model, key):
     return sorted(targets)
 
 
+def prepare_gemma_for_kbit_training(model):
+    import torch
+
+    decoder = model.model.language_model
+    embeddings = (decoder.embed_tokens.weight, decoder.embed_tokens_per_layer.weight)
+    half_dtypes = (torch.float16, torch.bfloat16)
+    if any(weight.dtype not in half_dtypes for weight in embeddings):
+        raise ValueError("Expected Gemma's frozen embedding tables to load in FP16 or BF16")
+    embedding_ids = {id(weight) for weight in embeddings}
+    # Match PEFT's bitsandbytes preparation except for the two large, frozen
+    # embeddings. Upcasting the per-layer table alone allocates 8.75 GiB.
+    for parameter in model.parameters():
+        parameter.requires_grad = False
+        if (id(parameter) not in embedding_ids and parameter.dtype in half_dtypes
+                and parameter.__class__.__name__ != "Params4bit"):
+            parameter.data = parameter.data.float()
+    if SETTINGS["gradient_checkpointing"]:
+        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+
+
 def attach_adapters(model, key):
     from peft import LoraConfig, TaskType, get_peft_model, prepare_model_for_kbit_training
     targets = adapter_targets(model, key)
     expected = sum(SETTINGS["rank"] * (model.get_submodule(name).in_features + model.get_submodule(name).out_features) for name in targets)
-    model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=SETTINGS["gradient_checkpointing"],
-                                           gradient_checkpointing_kwargs={"use_reentrant": False})
+    if key == "gemma" and getattr(model, "is_loaded_in_4bit", False):
+        prepare_gemma_for_kbit_training(model)
+    else:
+        model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=SETTINGS["gradient_checkpointing"],
+                                               gradient_checkpointing_kwargs={"use_reentrant": False})
     # A full-name regex excludes the similarly named vision/audio projections.
     model = get_peft_model(model, LoraConfig(task_type=TaskType.CAUSAL_LM,
         r=SETTINGS["rank"], lora_alpha=SETTINGS["alpha"], lora_dropout=SETTINGS["dropout"],

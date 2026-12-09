@@ -111,6 +111,8 @@ def main():
                 "split_sha256": manifest["split_sha256"], "template_sha256": template_hash(tokenizer),
                 "precision": precision, "packages": versions,
                 "smoke_steps": args.smoke_steps if args.smoke else None}
+    if args.model == "gemma":
+        identity["frozen_text_embeddings_dtype"] = precision
     output = Path(args.out)
     completed = 0
     if args.resume:
@@ -208,8 +210,10 @@ def main():
                 self.model.train()
             return metrics
 
+    stage = "load_model"
     try:
         model = load_model(spec, precision, training=True)
+        stage = "prepare_adapters"
         model, adapter_info = attach_adapters(model, args.model)
         write_json(output / "adapter_parameters.json", adapter_info)
         if args.resume:
@@ -220,6 +224,7 @@ def main():
             if loaded.unexpected_keys:
                 raise ValueError(f"Unexpected adapter checkpoint keys: {loaded.unexpected_keys}")
         # The longest TRAIN example tests real forward/backward memory before full training.
+        stage = "longest_training_example"
         longest = max(train_data, key=lambda f: len(f["input_ids"]))
         collator = AssistantCollator(tokenizer)
         dtype = torch.bfloat16 if precision == "bf16" else torch.float16
@@ -237,6 +242,7 @@ def main():
         model.zero_grad(set_to_none=True)
         del prediction, batch, total, count, loss
         set_seed(SETTINGS["seed"])
+        stage = "trainer"
         checks = Checks()
         trainer = AssistantTrainer(model=model, args=training_args,
             train_dataset=train_data, eval_dataset=val_data, data_collator=collator,
@@ -249,6 +255,7 @@ def main():
         if not stopped and trainer.state.global_step < expected_steps:
             raise ValueError("Training ended before the fixed protocol completed")
         if not stopped:
+            stage = "save_and_reload_adapter"
             adapter_dir = output / "adapter"
             trainer.save_model(str(adapter_dir))
             tokenizer.save_pretrained(adapter_dir)
@@ -283,7 +290,7 @@ def main():
                   "metrics": result.metrics, "cost_usd": 0, "provider": "Kaggle private notebook"}
         write_json(output / "metrics.json", report)
     except torch.cuda.OutOfMemoryError as error:
-        write_json(output / "memory_failure.json", {"identity": identity, "gpu": gpu,
+        write_json(output / "memory_failure.json", {"identity": identity, "gpu": gpu, "stage": stage,
             "peak_vram_allocated_bytes": torch.cuda.max_memory_allocated(),
             "peak_vram_reserved_bytes": torch.cuda.max_memory_reserved(),
             "memory_summary": torch.cuda.memory_summary(), "error": str(error)})
