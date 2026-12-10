@@ -1,0 +1,51 @@
+{
+  "model": "gemma",
+  "spec": {
+    "model_id": "google/gemma-4-E2B-it",
+    "revision": "4adf15748de9e1a0097b6274cee9c15836c41c37",
+    "tokenizer_revision": "4adf15748de9e1a0097b6274cee9c15836c41c37"
+  },
+  "settings": {
+    "seed": 42,
+    "validation_fraction": 0.1,
+    "max_length": 2048,
+    "rank": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "learning_rate": 0.0001,
+    "epochs": 2,
+    "microbatch": 1,
+    "gradient_accumulation": 16,
+    "optimizer": "paged_adamw_8bit",
+    "schedule": "cosine",
+    "warmup_ratio": 0.03,
+    "weight_decay": 0.01,
+    "max_grad_norm": 1.0,
+    "checkpoint_steps": 100,
+    "quantization": "nf4",
+    "double_quantization": true,
+    "gradient_checkpointing": true,
+    "enable_thinking": false,
+    "date_string": "26 Jul 2024",
+    "max_new_tokens": 1000,
+    "loss_chunk_size": 64
+  },
+  "manifest_sha256": "cef48c49725a2e1540866f844e295eafdd922dd61fdff01abd3c13e42ac75a52",
+  "split_sha256": "a150a90b25f4aa9edcc2baa130880fec25ea05edce6d0120a3275f1f589359c8",
+  "template_sha256": "0a2c8073c878ab1da004bee933a998606537bbb62016310352c7285c3f01c5b5",
+  "precision": "fp16",
+  "packages": {
+    "torch": "2.10.0",
+    "transformers": "5.5.0",
+    "peft": "0.18.1",
+    "bitsandbytes": "0.49.2",
+    "accelerate": "1.12.0",
+    "tokenizers": "0.22.2",
+    "huggingface-hub": "1.33.0",
+    "numpy": "2.1.3",
+    "safetensors": "0.8.0",
+    "jinja2": "3.1.6"
+  },
+  "smoke_steps": null,
+  "frozen_text_embeddings_dtype": "fp16"
+}

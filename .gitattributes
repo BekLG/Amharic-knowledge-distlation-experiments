@@ -1,3 +1,4 @@
 # The pilot preparation record and frozen manifest hash the original file bytes.
 /data/sft/** -text
 /outputs/bakeoff/frozen-v1/** -text
+/outputs/bakeoff/frozen-v2/** -text

@@ -1,0 +1,11 @@
+{
+  "source": "data/sft/pilot-v1",
+  "source_training_sha256": "eaba5bfc3f47923c2536ba95ffb36dc000866396ac0720e47cf3a4f959ecf7cd",
+  "source_preparation_sha256": "405af7a5190cf5dc4e455e5a2580bf652bfb0b04931d7fb272357687000ea8e5",
+  "decisions_sha256": "73078b8e03e4e9b0abafc80a6539765cfe841aa8255f3f1c5e1fc0ca30ab8cff",
+  "actions": {
+    "exclude": 119,
+    "review": 6,
+    "correct": 20
+  }
+}

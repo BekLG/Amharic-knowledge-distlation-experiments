@@ -2,8 +2,8 @@
 
 Use [the frozen protocol](PLAN_student_bakeoff.md). This repository supplies the
 workflow; human approval and GPU smoke results cannot be inferred from code tests.
-The first experiment is Llama original versus adapted. Review those results
-before choosing a larger second student; Gemma E2B remains an optional candidate.
+The first experiment compares original and adapted Llama. The Gemma 4 E2B
+experiment used the cleaned pilot-v2 snapshot. [Gemma v2 run guide](RUN_gemma_v2.md)
 Do not run full training until every preparation gate passes. Keep Kaggle inputs,
 notebooks, outputs and model uploads private while source licences are unresolved.
 
