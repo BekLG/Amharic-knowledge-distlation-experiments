@@ -4,10 +4,11 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 from students import evaluate, lock as promotion, preflight, train
-from students.config import DEFAULT_LOCK, SETTINGS, read_lock
+from students.config import DEFAULT_LOCK, SETTINGS, read_lock, training_argument_values
 from students.data import sha256, write_json
 from test_students_data import FakeTokenizer, conversation
 
@@ -79,6 +80,44 @@ class LockTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, "gemma:.*(absent|not GPU smoke/resume verified)"):
                             module.main()
                         loading.assert_not_called()
+
+    def test_full_training_stop_keeps_the_full_schedule(self):
+        class TrainingArgumentsReached(Exception):
+            pass
+
+        candidate = read_lock()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manifest = root / "manifest.json"
+            write_json(manifest, {"split_sha256": "test-split"})
+            reports = {key: self.smoke(key, candidate) for key in candidate["models"]}
+            for report in reports.values():
+                report["identity"]["manifest_sha256"] = sha256(manifest)
+            lock = self.promote(root, candidate, reports)
+            preflight = root / "preflight.json"
+            write_json(preflight, {"passed": True, "manifest_sha256": sha256(manifest),
+                "models": {key: {"spec": spec, "template_sha256": "test-template"}
+                           for key, spec in candidate["models"].items()}})
+            output = root / "train-gemma"
+            arguments = ["students.train", "--dataset", str(root), "--model", "gemma",
+                         "--lock", str(lock), "--preflight", str(preflight), "--out", str(output),
+                         "--precision", "fp16", "--stop-after", "100"]
+            trainer_arguments = Mock(side_effect=TrainingArgumentsReached)
+            transformers = SimpleNamespace(Trainer=object, TrainerCallback=object,
+                                            TrainingArguments=trainer_arguments, set_seed=Mock())
+            split = {"train_ids": ["example"] * 4345, "validation_ids": ["example"]}
+            with (patch("sys.argv", arguments),
+                  patch.dict("sys.modules", {"torch": SimpleNamespace(), "transformers": transformers}),
+                  patch.multiple(train, load_frozen=Mock(return_value=({"split_sha256": "test-split"}, split)),
+                                 gpu_precision=Mock(return_value=("fp16", {})),
+                                 package_versions=Mock(return_value=reports["gemma"]["identity"]["packages"]),
+                                 load_tokenizer=Mock(), template_hash=Mock(return_value="test-template"),
+                                 read_jsonl=Mock(return_value=[{"id": "example"}]),
+                                 encode_conversation=Mock(return_value={"input_ids": [1, 2]}))):
+                with self.assertRaises(TrainingArgumentsReached):
+                    train.main()
+            trainer_arguments.assert_called_once_with(**training_argument_values(output, "fp16"))
+            self.assertEqual(trainer_arguments.call_args.kwargs["max_steps"], -1)
 
     def test_all_given_smokes_must_match_and_resume(self):
         candidate = read_lock()

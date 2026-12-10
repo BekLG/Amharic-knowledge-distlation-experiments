@@ -78,13 +78,14 @@ def main():
     parser.add_argument("--precision", choices=["auto", "fp16", "bf16"], default="auto")
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--smoke-steps", type=int, default=4)
-    parser.add_argument("--stop-after", type=int, help="Smoke only: save and stop, then resume with identical arguments")
+    parser.add_argument("--stop-after", type=int, help="Save and stop at this optimizer step while retaining the planned training length")
     parser.add_argument("--resume", help="Exact checkpoint directory; never auto-restart")
     args = parser.parse_args()
-    if args.stop_after is not None and (not args.smoke or not 0 < args.stop_after < args.smoke_steps):
-        parser.error("--stop-after must be a positive smoke step below --smoke-steps")
     lock = read_lock(args.lock, verified=not args.smoke, model=args.model)
     manifest, split = load_frozen(args.dataset)
+    expected_steps = args.smoke_steps if args.smoke else training_steps(len(split["train_ids"]))
+    if args.stop_after is not None and not 0 < args.stop_after < expected_steps:
+        parser.error(f"--stop-after must be positive and below the planned {expected_steps} optimizer steps")
     if not args.smoke and lock["manifest_sha256"] != sha256(Path(args.dataset) / "manifest.json"):
         raise ValueError("Full training must use the dataset used by the verified smoke tests")
     spec = lock["models"][args.model]
@@ -119,6 +120,8 @@ def main():
         if Path(args.resume).resolve().parent != output.resolve():
             raise ValueError("Resume checkpoint must belong to this output directory")
         completed = verify_resume(args.resume, identity)
+        if args.stop_after is not None and args.stop_after <= completed:
+            parser.error(f"--stop-after must be greater than the checkpoint step {completed}")
     elif output.exists() and any(output.iterdir()):
         raise ValueError("Output exists; use --resume or a new run directory")
     # Validate the pinned Trainer API before loading weights or writing run metadata.
@@ -167,13 +170,19 @@ def main():
             return control
 
         def on_epoch_end(self, args_, state, control, **kwargs):
-            control.should_save = control.should_evaluate = True
+            # The step-end callback already evaluated and saved a deliberate stop.
+            if state.global_step != args.stop_after:
+                control.should_save = control.should_evaluate = True
             return control
 
         def on_save(self, args_, state, control, **kwargs):
             write_json(output / f"checkpoint-{state.global_step}" / "run_identity.json", identity)
 
     class AssistantTrainer(Trainer):
+        def _load_best_model(self):
+            if args.stop_after is None:
+                super()._load_best_model()
+
         def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
             labels = inputs["labels"]
             outputs = model(**{k: v for k, v in inputs.items() if k != "labels"}, use_cache=False)
@@ -250,11 +259,15 @@ def main():
         # compute_loss consumes Trainer's accumulation-window supervised token count.
         trainer.model_accepts_loss_kwargs = True
         result = trainer.train(resume_from_checkpoint=args.resume)
-        expected_steps = args.smoke_steps if args.smoke else training_steps(len(train_data))
-        stopped = args.stop_after is not None and trainer.state.global_step < expected_steps
-        if not stopped and trainer.state.global_step < expected_steps:
-            raise ValueError("Training ended before the fixed protocol completed")
-        if not stopped:
+        stopped = args.stop_after is not None
+        target_step = args.stop_after if stopped else expected_steps
+        if trainer.state.global_step != target_step:
+            raise ValueError(f"Training ended at step {trainer.state.global_step}, expected step {target_step}")
+        if stopped:
+            checkpoint = output / f"checkpoint-{target_step}"
+            if verify_resume(checkpoint, identity) != target_step:
+                raise ValueError(f"Saved trainer state at {checkpoint} has the wrong optimizer step")
+        else:
             stage = "save_and_reload_adapter"
             adapter_dir = output / "adapter"
             trainer.save_model(str(adapter_dir))
