@@ -48,44 +48,17 @@ python3 -m students.bundle --dataset outputs/bakeoff/frozen-v2 \
 2. Run tokenizer preflight and the Llama and Gemma smoke checks. Each smoke
    resumes at step 2 and completes step 4. The notebook promotes a verified lock
    for the v2 snapshot from those reports.
-3. Enable `RUN_FULL_TRAINING` for the two-epoch Gemma run and leave
-   `FULL_RESUME['gemma']` at `None` on a fresh job. The notebook calls
-   `students.train --stop-after 100` to save the first checkpoint. A second
-   process in the same Kaggle job loads it and finishes the run. Both use
-   the 544-step training schedule. A rerun in a working directory with saved
-   checkpoints selects the newest complete checkpoint. Set `FULL_RESUME['gemma']`
-   to pick a specific checkpoint.
+3. Set `RUN_FULL_TRAINING = True` in the first training cell and leave
+   `FULL_RESUME['gemma']` at `None` on a fresh run. Use **Save & Run All** once
+   or run the two consecutive cells in order. The first calls
+   `students.train --stop-after 100` and exits after writing `checkpoint-100`.
+   The next cell starts a fresh process and resumes from that checkpoint in
+   the same `/kaggle/working` directory. Both use the 544-step training schedule
+   and count toward the same Kaggle session quota. On a retry, the second cell
+   picks the newest complete checkpoint, or the exact `FULL_RESUME['gemma']`
+   path if you set it.
 4. Enable `RUN_EVALUATION` to generate base and adapted answers. Preserve the
    private run archive with the adapter, checkpoints, metrics and output hashes.
-
-To use two saved Kaggle versions, set `FIRST_CHECKPOINT_ONLY = True` for the
-first **Save & Run All** and download `gemma_e2b_v2_run.zip` from its **Output**
-tab. Attach that output as a private input to the next job. After setup, restore
-`train-gemma/`, `model_lock.json`, and `requirements.lock.txt` from the backup
-to `WORK` before running the dependency and training cells. `FIRST_CHECKPOINT_ONLY`
-should be `False` in the second job. Keep the frozen v2 input attached to both
-jobs.
-
-If Kaggle mounts the backup as a ZIP, insert this cell after setup in the
-second job and set the path from the Input panel.
-
-```python
-backup = Path('/kaggle/input/.../gemma_e2b_v2_run.zip')
-with ZipFile(backup) as saved_run:
-    required = {
-        'train-gemma/checkpoint-100/trainer_state.json',
-        'model_lock.json',
-        'requirements.lock.txt',
-    }
-    names = saved_run.namelist()
-    if not required.issubset(names):
-        raise ValueError('Choose the saved step-100 run archive.')
-    members = [name for name in names if name in required or
-               name.startswith(('train-gemma/', 'smoke-llama/', 'smoke-gemma/'))]
-    if any((WORK / name).exists() for name in members):
-        raise FileExistsError('Restore the backup into a fresh Kaggle job.')
-    saved_run.extractall(WORK, members)
-```
 
 ## Recorded run
 
